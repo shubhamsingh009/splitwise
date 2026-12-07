@@ -1,0 +1,8 @@
+# Files Vercel should not upload.
+# The site itself is index.html, styles.css, app.js, meadow.js and assets/.
+serve.js
+README.md
+.vercelignore
+.cloud-attachments/
+.freebuff/
+New Text Document.txt

@@ -1,0 +1,12 @@
+{
+  "name": "tripsplit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A quiet little ledger for group trips. The site is plain HTML/CSS/JS; this manifest only holds the optional Browserless smoke check.",
+  "scripts": {
+    "check:browserless": "node browserless-check.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

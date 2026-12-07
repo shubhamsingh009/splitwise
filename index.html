@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tripsplit — split every trip expense</title>
+    <meta name="description" content="Add the people on your trip and what each of them paid. Tripsplit totals it up and settles who owes whom." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg class="svgdefs" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="coinFace" cx="35%" cy="26%" r="82%">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset="42%" stop-color="#efeafe" />
+          <stop offset="76%" stop-color="#c7c0ef" />
+          <stop offset="100%" stop-color="#8b82c4" />
+        </radialGradient>
+        <linearGradient id="coinRim" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset="48%" stop-color="#b7afeb" />
+          <stop offset="100%" stop-color="#8278c6" />
+        </linearGradient>
+        <symbol id="coinSym" viewBox="0 0 128 116">
+          <ellipse cx="64" cy="103" rx="33" ry="6.5" fill="rgba(37,32,61,.16)" />
+          <circle cx="64" cy="56" r="46" fill="url(#coinRim)" />
+          <circle cx="64" cy="56" r="40" fill="url(#coinFace)" />
+          <circle cx="64" cy="56" r="39.4" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.2" />
+          <text
+            x="64"
+            y="73"
+            text-anchor="middle"
+            font-size="44"
+            font-weight="600"
+            font-family="ui-sans-serif, system-ui, sans-serif"
+            fill="#5f4fb8"
+          >
+            ₹
+          </text>
+        </symbol>
+        <symbol id="sparkSym" viewBox="0 0 16 16">
+          <path d="M8 0l1.75 6.25L16 8l-6.25 1.75L8 16 6.25 9.75 0 8l6.25-1.75z" fill="currentColor" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <header class="nav" id="nav">
+      <div class="wrap navin">
+        <a class="brand" href="#top">
+          <svg class="spark" aria-hidden="true"><use href="#sparkSym" /></svg>
+          Tripsplit
+        </a>
+        <p class="navnote">Equal · exact · shares · percent</p>
+        <button class="btn btn-sm" id="resetBtn" type="button" hidden>Start over</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="wrap">
+          <div class="stage" id="stage">
+            <img
+              class="stage-photo"
+              src="assets/trip.jpg"
+              alt="A road curving through a misty mountain valley at golden hour"
+            />
+            <div class="stage-wash" aria-hidden="true"></div>
+
+            <canvas class="meadow l0" aria-hidden="true"></canvas>
+            <svg class="coin coin-a" aria-hidden="true"><use href="#coinSym" /></svg>
+            <canvas class="meadow l1" aria-hidden="true"></canvas>
+            <svg class="coin coin-b" aria-hidden="true"><use href="#coinSym" /></svg>
+            <canvas class="meadow l2" aria-hidden="true"></canvas>
+            <div class="pollen" aria-hidden="true"></div>
+
+            <div class="herocopy">
+              <svg class="spark spark-lg" aria-hidden="true"><use href="#sparkSym" /></svg>
+              <h1>Every trip expense,<br />split once.</h1>
+              <p>
+                Add who came along and what each of them paid. Tripsplit totals it up and settles the
+                rest between you.
+              </p>
+              <a class="btn btn-lg" href="#expenseCard">Add an expense</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap grid">
+        <div class="col">
+          <section class="card" id="people">
+            <div class="card-head">
+              <div>
+                <p class="kicker">Step one</p>
+                <h2>Who's on the trip?</h2>
+              </div>
+              <span class="count" id="memberCount">0 people</span>
+            </div>
+            <form class="inline-form" id="memberForm" autocomplete="off">
+              <input id="memberInput" type="text" placeholder="Name" aria-label="Name of a trip member" maxlength="40" />
+              <button class="btn" type="submit">Add</button>
+            </form>
+            <div class="chips" id="memberList"></div>
+            <p class="hint" id="memberHint" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="card" id="expenseCard">
+            <div class="card-head">
+              <div>
+                <p class="kicker">Step two</p>
+                <h2 id="expenseCardTitle">Add an expense</h2>
+              </div>
+              <span class="pill" id="expenseModeBadge">Split equally</span>
+            </div>
+            <form class="stack" id="expenseForm" autocomplete="off">
+              <label class="field">
+                <span>What was it for?</span>
+                <input id="expenseName" type="text" placeholder="Dinner at the lake house" maxlength="80" />
+              </label>
+              <div class="row">
+                <label class="field">
+                  <span>Amount</span>
+                  <input id="expenseAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" />
+                </label>
+                <label class="field">
+                  <span>Paid by</span>
+                  <select id="expensePayer"></select>
+                </label>
+              </div>
+
+              <div class="field">
+                <span>How should it be split?</span>
+                <div class="segmented" id="splitModes" role="group" aria-label="How to split this expense">
+                  <button class="seg is-active" type="button" data-mode="equal" aria-pressed="true">Equally</button>
+                  <button class="seg" type="button" data-mode="exact" aria-pressed="false">Exact</button>
+                  <button class="seg" type="button" data-mode="shares" aria-pressed="false">Shares</button>
+                  <button class="seg" type="button" data-mode="percent" aria-pressed="false">%</button>
+                </div>
+              </div>
+
+              <div class="participants" id="participants"></div>
+              <p class="alloc" id="allocHint" aria-live="polite"></p>
+
+              <div class="form-actions">
+                <button class="btn" type="submit" id="expenseSubmit">Add expense</button>
+                <button class="btn-quiet" type="button" id="cancelEdit" hidden>Cancel</button>
+              </div>
+              <p class="hint" id="expenseHint" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+        </div>
+
+        <div class="col">
+          <section class="panel-split" id="split">
+            <div class="card-head">
+              <div>
+                <p class="kicker">The tally</p>
+                <h2>The split</h2>
+              </div>
+              <span class="count" id="splitCount"></span>
+            </div>
+            <div class="total">
+              <span class="label">Total spent</span>
+              <span class="value" id="totalValue">₹0</span>
+            </div>
+            <p class="each" id="eachLine"></p>
+            <div id="splitBody"></div>
+          </section>
+
+          <section class="card" id="expenses">
+            <div class="card-head">
+              <div>
+                <p class="kicker">Everything logged</p>
+                <h2>Expenses</h2>
+              </div>
+              <span class="count" id="listCount">0 expenses</span>
+            </div>
+            <div class="expenses" id="expenseList"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="footrow">
+          <div>
+            <a class="brand" href="#top">
+              <svg class="spark" aria-hidden="true"><use href="#sparkSym" /></svg>
+              Tripsplit
+            </a>
+            <p class="tagline">
+              A quiet little ledger for group trips. Add what was paid, choose who shares it, and leave
+              with the maths already done.
+            </p>
+          </div>
+          <p class="footnote">
+            Amounts stay in this browser — nothing is uploaded. Split equally, by exact amounts, by
+            shares, or by percentage.
+          </p>
+        </div>
+        <div class="word" aria-hidden="true">Tripsplit</div>
+        <div class="bar">
+          <span>Made for the trip, not the spreadsheet.</span>
+          <span>Rupees, rounded to the paisa.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="meadow.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
